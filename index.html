@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0A2540">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EstateMS">
+<title>EstateMS — Bulk SMS Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060E1A;
+    --surface: #0D1B2E;
+    --surface2: #112240;
+    --border: #1E3A5F;
+    --accent: #00D4AA;
+    --accent2: #0077FF;
+    --warn: #FF6B35;
+    --danger: #FF3B5C;
+    --success: #00D4AA;
+    --text: #E8F4F8;
+    --muted: #6B8CAE;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Manrope', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 80px 0;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(180deg, #0A1628 0%, transparent 100%);
+    padding: 20px 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,212,170,0.1);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo-text {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, var(--accent), #7DF9FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .month-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(0,212,170,0.05);
+  }
+
+  /* Tab Nav */
+  .tab-nav {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 14px 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    background: rgba(0,212,170,0.05);
+  }
+
+  /* Sections */
+  .section { display: none; padding: 20px; }
+  .section.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .card-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-val.green { color: var(--accent); }
+  .stat-val.orange { color: var(--warn); }
+  .stat-val.blue { color: var(--accent2); }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Upload area */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: rgba(0,212,170,0.02);
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(0,212,170,0.06);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .upload-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+  }
+
+  .upload-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .upload-hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Form inputs */
+  .input-group {
+    margin-bottom: 14px;
+  }
+
+  .input-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+    display: block;
+    font-weight: 600;
+  }
+
+  input[type="text"], input[type="password"], input[type="number"], textarea, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+  }
+
+  input::placeholder { color: var(--muted); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+  select option { background: var(--surface2); }
+
+  /* Message preview tokens */
+  .token-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .token {
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .token:hover {
+    background: rgba(0,212,170,0.2);
+  }
+
+  /* Preview box */
+  .preview-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 80px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .preview-box .highlight {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .char-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #00A882);
+    color: #060E1A;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,212,170,0.3);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-danger {
+    background: rgba(255,59,92,0.1);
+    border: 1px solid rgba(255,59,92,0.3);
+    color: var(--danger);
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th {
+    background: var(--surface2);
+    padding: 10px 12px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-top: 1px solid rgba(30,58,95,0.5);
+    white-space: nowrap;
+  }
+
+  tr:hover td { background: rgba(0,212,170,0.03); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .badge-paid {
+    background: rgba(0,212,170,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.3);
+  }
+
+  .badge-partial {
+    background: rgba(255,107,53,0.15);
+    color: var(--warn);
+    border: 1px solid rgba(255,107,53,0.3);
+  }
+
+  .badge-unpaid {
+    background: rgba(255,59,92,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(255,59,92,0.3);
+  }
+
+  /* Send progress */
+  .progress-wrap {
+    margin: 16px 0;
+  }
+
+  .progress-bar-bg {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Log */
+  .log-list {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  .log-item {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-family: var(--mono);
+    border-bottom: 1px solid rgba(30,58,95,0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .log-item:last-child { border-bottom: none; }
+  .log-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .log-dot.ok { background: var(--accent); }
+  .log-dot.fail { background: var(--danger); }
+  .log-dot.pending { background: var(--warn); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Alert toast */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 9999;
+    white-space: nowrap;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast.error {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  /* API section info */
+  .info-box {
+    background: rgba(0,119,255,0.08);
+    border: 1px solid rgba(0,119,255,0.25);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #7DB8FF;
+    margin-bottom: 16px;
+  }
+
+  .info-box a {
+    color: var(--accent2);
+  }
+
+  /* Summary section */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .summary-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .summary-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .summary-val {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  .section-heading {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  /* Spinner */
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid rgba(6,14,26,0.3);
+    border-top-color: #060E1A;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .nav-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-family: var(--sans);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: color 0.2s;
+  }
+
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* Responsive tweaks */
+  @media (max-width: 380px) {
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    .stat-val { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">🏘️</div>
+        <div>
+          <div class="logo-text">ESTATE·MS</div>
+          <div class="logo-sub">SMS Manager</div>
+        </div>
+      </div>
+      <div class="month-badge" id="monthBadge">JUN 2026</div>
+    </div>
+  </div>
+
+  <!-- Tab Nav -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('upload')">📂 Upload</button>
+    <button class="tab-btn" onclick="switchTab('preview')">👁 Preview</button>
+    <button class="tab-btn" onclick="switchTab('send')">📤 Send</button>
+    <button class="tab-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+  </div>
+
+  <!-- UPLOAD TAB -->
+  <div class="section active" id="tab-upload">
+    <p class="section-heading">Upload CSV</p>
+    <p class="section-sub">Upload your monthly payments CSV file to begin</p>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="csvInput" accept=".csv" onchange="handleFile(event)">
+      <div class="upload-icon">📄</div>
+      <div class="upload-title">Tap to select CSV</div>
+      <div class="upload-hint">
+        Required columns:<br>
+        <strong>Plot Number</strong> · <strong>Phone Number</strong> · <strong>Amount Paid</strong>
+      </div>
+    </div>
+
+    <div id="uploadStatus" style="display:none" class="card">
+      <div class="card-title">File Loaded</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val blue" id="statTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val green" id="statPaid">0</div>
+          <div class="stat-label">Paid</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val orange" id="statUnpaid">0</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+      <button class="btn btn-outline" onclick="clearData()">🗑 Clear & Re-upload</button>
+    </div>
+  </div>
+
+  <!-- PREVIEW TAB -->
+  <div class="section" id="tab-preview">
+    <p class="section-heading">Data Preview</p>
+    <p class="section-sub">Review homeowner payment records</p>
+
+    <div id="noDataMsg" class="card" style="text-align:center;color:var(--muted);font-size:13px;">
+      No data loaded yet. Upload a CSV file first.
+    </div>
+
+    <div id="previewContent" style="display:none">
+      <div class="card">
+        <div class="card-title">Message Template</div>
+        <div class="token-bar">
+          <span class="token" onclick="insertToken('{PLOT}')">&#123;PLOT&#125;</span>
+          <span class="token" onclick="insertToken('{PAID}')">&#123;PAID&#125;</span>
+          <span class="token" onclick="insertToken('{BALANCE}')">&#123;BALANCE&#125;</span>
+          <span class="token" onclick="insertToken('{MONTH}')">&#123;MONTH&#125;</span>
+          <span class="token" onclick="insertToken('{STATUS}')">&#123;STATUS&#125;</span>
+        </div>
+        <textarea id="msgTemplate" placeholder="Type your message..." oninput="updatePreview()">Dear Plot {PLOT} owner, your {MONTH} service charge status: Paid Kes.{PAID}/2,000. Balance: Kes.{BALANCE}. Status: {STATUS}. Thank you - Estate Management</textarea>
+        <div class="char-count"><span id="charCount">0</span>/160 characters (SMS limit)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Message Preview (First Record)</div>
+        <div class="preview-box" id="previewBox">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">All Records — <span id="recordCount">0</span> homeowners</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plot</th>
+                <th>Phone</th>
+                <th>Paid (Kes)</th>
+                <th>Balance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dataTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEND TAB -->
+  <div class="section" id="tab-send">
+    <p class="section-heading">Send SMS</p>
+    <p class="section-sub">Dispatch bulk messages to all homeowners</p>
+
+    <div id="sendNoData" class="card" style="text-align:center;color:var(--muted);font-size:13px;">
+      No data loaded yet. Upload a CSV file first.
+    </div>
+
+    <div id="sendContent" style="display:none">
+      <div class="card">
+        <div class="card-title">Summary</div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-label">Recipients</div>
+            <div class="summary-val" id="sendTotal">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Est. Cost</div>
+            <div class="summary-val" id="sendCost">—</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Fully Paid</div>
+            <div class="summary-val green" id="sendPaid">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Pending</div>
+            <div class="summary-val orange" id="sendUnpaid">0</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label class="input-label">Filter Recipients</label>
+          <select id="filterSelect">
+            <option value="all">All Homeowners</option>
+            <option value="paid">Fully Paid Only</option>
+            <option value="partial">Partial Payment Only</option>
+            <option value="unpaid">Unpaid Only</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="sendBtn" onclick="sendSMS()">
+          📤 &nbsp;Send Bulk SMS
+        </button>
+      </div>
+
+      <div class="card" id="progressCard" style="display:none">
+        <div class="card-title">Sending Progress</div>
+        <div class="progress-wrap">
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-text">
+            <span id="progressLabel">Preparing...</span>
+            <span id="progressPct">0%</span>
+          </div>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+
+      <div class="card" id="debugCard" style="display:none">
+        <div class="card-title">Last API Response (Debug)</div>
+        <div class="preview-box" id="debugBox" style="font-size:11px;font-family:var(--mono);word-break:break-all;line-height:1.7;max-height:160px;overflow-y:auto;color:var(--muted)">—</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px">Full responses also in browser Console (F12 → Console tab)</div>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none">
+        <div class="card-title">Send Results</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val green" id="resSent">0</div>
+            <div class="stat-label">Sent</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val orange" id="resFailed">0</div>
+            <div class="stat-label">Failed</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val blue" id="resTotal">0</div>
+            <div class="stat-label">Total</div>
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="resetSend()">↩ Send Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="section" id="tab-settings">
+    <p class="section-heading">Settings</p>
+    <p class="section-sub">Configure your SMS gateway</p>
+
+    <div class="info-box">
+      📡 This app uses <strong>Africa's Talking SMS API</strong> — the leading SMS gateway for Kenya & East Africa. Sign up at <a href="https://africastalking.com" target="_blank">africastalking.com</a> to get your API key.<br><br>
+      ⚠️ <strong>Important:</strong> Due to browser security (CORS), SMS must be sent via a <strong>backend proxy</strong> or the <strong>AT simulator</strong> below. Use <em>Simulate Mode</em> to test message previews without a backend.
+    </div>
+
+    <div class="card">
+      <div class="card-title">Send Mode</div>
+      <div class="input-group">
+        <label class="input-label">How to Send</label>
+        <select id="sendMode" onchange="onSendModeChange(); saveSettings()">
+          <option value="simulate">🧪 Simulate (No API — Test Only)</option>
+          <option value="proxy">🌐 Via Proxy Server (Recommended)</option>
+          <option value="direct">⚡ Direct API (Only works on localhost)</option>
+        </select>
+      </div>
+      <div id="proxyHelp" style="display:none" class="info-box" style="margin-top:8px">
+        Enter your proxy server URL below. The app will POST JSON to it:<br>
+        <code style="font-size:11px;color:var(--accent)">{phone, message, apiKey, username, senderId}</code><br><br>
+        A free one-click proxy can be deployed to <a href="https://render.com" target="_blank">Render.com</a> or <a href="https://railway.app" target="_blank">Railway.app</a>. See the Node.js proxy code in the <strong>Proxy Setup</strong> card below.
+      </div>
+      <div id="proxyUrlGroup" style="display:none">
+        <div class="input-group" style="margin-top:12px">
+          <label class="input-label">Proxy Server URL</label>
+          <input type="text" id="proxyUrl" placeholder="https://your-proxy.onrender.com/send-sms" oninput="saveSettings()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Africa's Talking Credentials</div>
+
+      <div class="input-group">
+        <label class="input-label">Environment</label>
+        <select id="envSelect" onchange="saveSettings()">
+          <option value="sandbox">Sandbox (Testing)</option>
+          <option value="production">Production (Live)</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Username</label>
+        <input type="text" id="atUsername" placeholder="e.g. sandbox or your username" oninput="saveSettings()">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">API Key</label>
+        <input type="password" id="atApiKey" placeholder="Your Africa's Talking API key" oninput="saveSettings()">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Sender ID (optional)</label>
+        <input type="text" id="senderId" placeholder="e.g. ESTATE or leave blank" oninput="saveSettings()">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Estate Configuration</div>
+
+      <div class="input-group">
+        <label class="input-label">Monthly Charge (Kes)</label>
+        <input type="number" id="monthlyCharge" value="2000" oninput="saveSettings()">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Estate / Organization Name</label>
+        <input type="text" id="estateName" placeholder="e.g. Greenpark Estate" oninput="saveSettings()">
+      </div>
+    </div>
+
+    <div class="card" id="proxyCodeCard" style="display:none">
+      <div class="card-title">Proxy Server Code (Node.js)</div>
+      <div class="info-box" style="font-size:11px;font-family:var(--mono);white-space:pre-wrap;line-height:1.8">// server.js — Deploy free on Render/Railway
+const express = require('express');
+const cors = require('cors');
+const fetch = require('node-fetch');
+const app = express();
+app.use(cors(), express.json());
+
+app.post('/send-sms', async (req, res) => {
+  const {phone,message,apiKey,username,senderId,env} = req.body;
+  const url = env==='production'
+    ? 'https://api.africastalking.com/version1/messaging'
+    : 'https://api.sandbox.africastalking.com/version1/messaging';
+  const body = new URLSearchParams(
+    {username,to:phone,message,...(senderId?{from:senderId}:{})});
+  const r = await fetch(url, {
+    method:'POST',
+    headers:{'Accept':'application/json',
+      'Content-Type':'application/x-www-form-urlencoded',
+      'apiKey':apiKey},
+    body:body.toString()
+  });
+  res.json(await r.json());
+});
+app.listen(3000);</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">Deploy with: <code style="color:var(--accent)">npm init -y && npm i express cors node-fetch && node server.js</code></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Danger Zone</div>
+      <button class="btn btn-danger" onclick="clearAll()">🗑 Clear All Data & Settings</button>
+    </div>
+
+    <div class="card" style="font-size:12px;color:var(--muted);line-height:1.7;">
+      <div class="card-title">How to Use</div>
+      1. Add your Africa's Talking credentials above<br>
+      2. Upload your monthly CSV file in the Upload tab<br>
+      3. Review records and customise the message in Preview<br>
+      4. Go to Send tab and tap <strong style="color:var(--accent)">Send Bulk SMS</strong>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-upload" onclick="switchTab('upload')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Upload
+  </button>
+  <button class="nav-btn" id="nav-preview" onclick="switchTab('preview')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    Preview
+  </button>
+  <button class="nav-btn" id="nav-send" onclick="switchTab('send')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Send
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2M12 20v2M2 12H0M24 12h-2M4.22 4.22 2.8 2.8M21.2 21.2l-1.41-1.41M4.22 19.78l-1.41 1.41M21.2 2.8l-1.41 1.41"/></svg>
+    Settings
+  </button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── State ───────────────────────────────────────────────────────────────────
+  let records = [];
+  let settings = {};
+  const MONTHLY_CHARGE = () => parseInt(settings.monthlyCharge || 2000);
+  const MONTH_NAMES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+  // ─── Init ─────────────────────────────────────────────────────────────────────
+  window.addEventListener('load', () => {
+    loadSettings();
+    const now = new Date();
+    document.getElementById('monthBadge').textContent =
+      MONTH_NAMES[now.getMonth()] + ' ' + now.getFullYear();
+    updatePreview();
+  });
+
+  // ─── Tab switching ────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    const tabs = ['upload','preview','send','settings'];
+    document.querySelectorAll('.tab-btn')[tabs.indexOf(tab)].classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+    if (tab === 'preview' || tab === 'send') refreshUI();
+  }
+
+  // ─── File Upload ──────────────────────────────────────────────────────────────
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => parseCSV(ev.target.result);
+    reader.readAsText(file);
+  }
+
+  // Drag & drop
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f) { const r = new FileReader(); r.onload = ev => parseCSV(ev.target.result); r.readAsText(f); }
+  });
+
+  function parseCSV(text) {
+    const lines = text.trim().split('\n').map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) { showToast('CSV is empty or invalid', true); return; }
+
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const plotIdx = headers.findIndex(h => h.includes('plot'));
+    const phoneIdx = headers.findIndex(h => h.includes('phone'));
+    const amountIdx = headers.findIndex(h => h.includes('amount') || h.includes('paid'));
+
+    if (plotIdx < 0 || phoneIdx < 0 || amountIdx < 0) {
+      showToast('Missing columns: Plot Number, Phone Number, Amount Paid', true);
+      return;
+    }
+
+    records = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cols = splitCSVLine(lines[i]);
+      if (cols.length < 3) continue;
+      const amount = parseFloat((cols[amountIdx] || '0').replace(/[^0-9.]/g, '')) || 0;
+      records.push({
+        plot: cols[plotIdx].trim(),
+        phone: normalizePhone(cols[phoneIdx].trim()),
+        paid: amount,
+        balance: Math.max(0, MONTHLY_CHARGE() - amount),
+        status: amount >= MONTHLY_CHARGE() ? 'PAID' : amount > 0 ? 'PARTIAL' : 'UNPAID'
+      });
+    }
+
+    if (!records.length) { showToast('No valid records found', true); return; }
+
+    showToast(`✓ ${records.length} records loaded`);
+    showUploadStatus();
+    refreshUI();
+  }
+
+  function splitCSVLine(line) {
+    const result = []; let cur = ''; let inQ = false;
+    for (const c of line) {
+      if (c === '"') { inQ = !inQ; continue; }
+      if (c === ',' && !inQ) { result.push(cur); cur = ''; continue; }
+      cur += c;
+    }
+    result.push(cur);
+    return result;
+  }
+
+  function normalizePhone(p) {
+    p = p.replace(/\s+/g, '').replace(/[^\d+]/g, '');
+    if (p.startsWith('0') && p.length === 10) p = '+254' + p.slice(1);
+    else if (p.startsWith('254') && !p.startsWith('+')) p = '+' + p;
+    else if (p.length === 9 && !p.startsWith('+')) p = '+254' + p;
+    return p;
+  }
+
+  function showUploadStatus() {
+    document.getElementById('uploadStatus').style.display = 'block';
+    const paid = records.filter(r => r.status === 'PAID').length;
+    const unpaid = records.filter(r => r.status !== 'PAID').length;
+    document.getElementById('statTotal').textContent = records.length;
+    document.getElementById('statPaid').textContent = paid;
+    document.getElementById('statUnpaid').textContent = unpaid;
+  }
+
+  function clearData() {
+    records = [];
+    document.getElementById('uploadStatus').style.display = 'none';
+    document.getElementById('csvInput').value = '';
+    showToast('Data cleared');
+    refreshUI();
+  }
+
+  // ─── Preview & Template ───────────────────────────────────────────────────────
+  function buildMessage(record) {
+    const tmpl = document.getElementById('msgTemplate').value;
+    const now = new Date();
+    const month = MONTH_NAMES[now.getMonth()] + ' ' + now.getFullYear();
+    return tmpl
+      .replace(/\{PLOT\}/g, record.plot)
+      .replace(/\{PAID\}/g, record.paid.toLocaleString())
+      .replace(/\{BALANCE\}/g, record.balance.toLocaleString())
+      .replace(/\{MONTH\}/g, month)
+      .replace(/\{STATUS\}/g, record.status);
+  }
+
+  function updatePreview() {
+    const tmpl = document.getElementById('msgTemplate').value;
+    document.getElementById('charCount').textContent = tmpl.length;
+
+    const box = document.getElementById('previewBox');
+    if (!records.length) {
+      const sample = { plot: 'A12', paid: 2000, balance: 0, status: 'PAID' };
+      box.textContent = buildMessage(sample);
+      return;
+    }
+    box.textContent = buildMessage(records[0]);
+  }
+
+  function insertToken(token) {
+    const ta = document.getElementById('msgTemplate');
+    const start = ta.selectionStart;
+    const before = ta.value.substring(0, start);
+    const after = ta.value.substring(ta.selectionEnd);
+    ta.value = before + token + after;
+    ta.selectionStart = ta.selectionEnd = start + token.length;
+    ta.focus();
+    updatePreview();
+  }
+
+  // ─── Refresh UI ───────────────────────────────────────────────────────────────
+  function refreshUI() {
+    const hasData = records.length > 0;
+
+    // Preview tab
+    document.getElementById('noDataMsg').style.display = hasData ? 'none' : 'block';
+    document.getElementById('previewContent').style.display = hasData ? 'block' : 'none';
+
+    if (hasData) {
+      document.getElementById('recordCount').textContent = records.length;
+      updatePreview();
+
+      const tbody = document.getElementById('dataTable');
+      tbody.innerHTML = records.map(r => `
+        <tr>
+          <td><strong>${r.plot}</strong></td>
+          <td style="color:var(--muted)">${r.phone}</td>
+          <td style="font-family:var(--mono)">${r.paid.toLocaleString()}</td>
+          <td style="font-family:var(--mono);color:${r.balance > 0 ? 'var(--warn)' : 'var(--accent)'}">${r.balance.toLocaleString()}</td>
+          <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // Send tab
+    document.getElementById('sendNoData').style.display = hasData ? 'none' : 'block';
+    document.getElementById('sendContent').style.display = hasData ? 'block' : 'none';
+    if (hasData) {
+      const paid = records.filter(r => r.status === 'PAID').length;
+      const unpaid = records.filter(r => r.status !== 'PAID').length;
+      document.getElementById('sendTotal').textContent = records.length;
+      document.getElementById('sendPaid').textContent = paid;
+      document.getElementById('sendUnpaid').textContent = unpaid;
+      document.getElementById('sendCost').textContent = `~Kes.${(records.length * 1.5).toFixed(0)}`;
+    }
+  }
+
+  // ─── Timeout fetch helper (15s hard limit) ───────────────────────────────────
+  async function fetchWithTimeout(url, options, ms = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      clearTimeout(timer);
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      if (err.name === 'AbortError') throw new Error('Request timed out after 15s — proxy may still be waking up, try again');
+      throw err;
+    }
+  }
+
+  // ─── Wake-up ping for Render free tier ───────────────────────────────────────
+  async function wakeUpProxy(proxyUrl) {
+    const base = proxyUrl.replace(/\/send-sms\/?$/, '');
+    try {
+      await fetchWithTimeout(base, { method: 'GET' }, 60000); // 60s for cold start
+    } catch (e) { /* ignore — just warming up */ }
+  }
+
+  // ─── SMS Sending ──────────────────────────────────────────────────────────────
+  async function sendSMS() {
+    const mode = settings.sendMode || 'simulate';
+
+    if (mode !== 'simulate' && (!settings.atApiKey || !settings.atUsername)) {
+      showToast('Set your API credentials in Settings first', true);
+      switchTab('settings');
+      return;
+    }
+    if (mode === 'proxy' && !settings.proxyUrl) {
+      showToast('Enter your Proxy Server URL in Settings', true);
+      switchTab('settings');
+      return;
+    }
+
+    const filter = document.getElementById('filterSelect').value;
+    let targets = records.filter(r => {
+      if (filter === 'paid') return r.status === 'PAID';
+      if (filter === 'partial') return r.status === 'PARTIAL';
+      if (filter === 'unpaid') return r.status === 'UNPAID';
+      return true;
+    });
+
+    if (!targets.length) { showToast('No recipients match filter', true); return; }
+
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+
+    document.getElementById('progressCard').style.display = 'block';
+    document.getElementById('resultCard').style.display = 'none';
+    const logList = document.getElementById('logList');
+    logList.innerHTML = '';
+
+    // ── Wake up proxy first (Render free tier cold start) ─────────────────────
+    if (mode === 'proxy') {
+      btn.innerHTML = '<span class="spinner"></span>Waking up server...';
+      document.getElementById('progressLabel').textContent = 'Waking up proxy server…';
+      document.getElementById('progressPct').textContent = '';
+      const wakeItem = document.createElement('div');
+      wakeItem.className = 'log-item';
+      wakeItem.innerHTML = `<div class="log-dot pending"></div><span>Connecting to proxy server… (may take up to 60s on first use)</span>`;
+      logList.appendChild(wakeItem);
+      await wakeUpProxy(settings.proxyUrl);
+      wakeItem.innerHTML = `<div class="log-dot ok"></div><span>Proxy server is awake ✓</span>`;
+    }
+
+    btn.innerHTML = '<span class="spinner"></span>Sending...';
+    let sent = 0, failed = 0;
+
+    for (let i = 0; i < targets.length; i++) {
+      const r = targets[i];
+      const msg = buildMessage(r);
+      const pct = Math.round(((i + 1) / targets.length) * 100);
+
+      const logItem = document.createElement('div');
+      logItem.className = 'log-item';
+      logItem.innerHTML = `<div class="log-dot pending"></div><span>Plot ${r.plot} (${r.phone})…</span>`;
+      logList.prepend(logItem);
+      logList.scrollTop = 0;
+
+      try {
+        const result = await sendSingleSMS(r.phone, msg);
+
+        // AT returns success in several possible shapes — check all of them
+        const recipient = result.SMSMessageData?.Recipients?.[0];
+        const statusCode = recipient?.statusCode;
+        const statusMsg = recipient?.status || '';
+        const atMessage = result.SMSMessageData?.Message || '';
+
+        // statusCode 101 = success, or status text contains 'Success'
+        const ok = statusCode === 101
+          || statusMsg === 'Success'
+          || atMessage.toLowerCase().includes('sent')
+          || atMessage.toLowerCase().includes('success');
+
+        sent += ok ? 1 : 0;
+        failed += ok ? 0 : 1;
+
+        // Build a helpful reason string from whatever AT returned
+        let reason = '';
+        if (!ok) {
+          reason = statusMsg || atMessage || JSON.stringify(result).slice(0, 120);
+        }
+
+        logItem.innerHTML = `
+          <div class="log-dot ${ok ? 'ok' : 'fail'}"></div>
+          <span>Plot ${r.plot}: ${ok ? '✓ Sent' : `✗ Failed — ${reason}`}</span>`;
+
+        // Always log full raw response to browser console for debugging
+        console.log(`[Plot ${r.plot}] AT response:`, JSON.stringify(result));
+        document.getElementById('debugCard').style.display = 'block';
+        document.getElementById('debugBox').textContent = JSON.stringify(result, null, 2);
+
+      } catch (err) {
+        failed++;
+        logItem.innerHTML = `<div class="log-dot fail"></div><span>Plot ${r.plot}: ✗ ${err.message}</span>`;
+        console.error(`[Plot ${r.plot}] Error:`, err);
+        document.getElementById('debugCard').style.display = 'block';
+        document.getElementById('debugBox').textContent = `Error for Plot ${r.plot}:\n${err.message}\n\nStack: ${err.stack || 'N/A'}`;
+      }
+
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = `${i + 1} of ${targets.length}`;
+      document.getElementById('progressPct').textContent = pct + '%';
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '📤 &nbsp;Send Bulk SMS';
+
+    document.getElementById('resultCard').style.display = 'block';
+    document.getElementById('resSent').textContent = sent;
+    document.getElementById('resFailed').textContent = failed;
+    document.getElementById('resTotal').textContent = targets.length;
+    showToast(`Done! ${sent} sent, ${failed} failed`);
+  }
+
+  async function sendSingleSMS(phone, message) {
+    const mode = settings.sendMode || 'simulate';
+
+    // ── Simulate mode ─────────────────────────────────────────────────────────
+    if (mode === 'simulate') {
+      await new Promise(r => setTimeout(r, 180 + Math.random() * 200));
+      if (Math.random() > 0.05) {
+        return { SMSMessageData: { Recipients: [{ status: 'Success' }] } };
+      } else {
+        throw new Error('Simulated random failure');
+      }
+    }
+
+    // ── Proxy mode ────────────────────────────────────────────────────────────
+    if (mode === 'proxy') {
+      const proxyUrl = settings.proxyUrl;
+      if (!proxyUrl) throw new Error('Proxy URL not set in Settings');
+      const response = await fetchWithTimeout(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone, message,
+          apiKey: settings.atApiKey,
+          username: settings.atUsername,
+          senderId: settings.senderId || '',
+          env: settings.envSelect || 'sandbox'
+        })
+      }, 15000);
+
+      // Always read body — even error responses contain useful AT error text
+      const rawText = await response.text();
+      console.log(`[Proxy raw response ${response.status}]:`, rawText);
+
+      // Show in debug card immediately
+      document.getElementById('debugCard').style.display = 'block';
+      document.getElementById('debugBox').textContent =
+        `HTTP ${response.status}\n\n${rawText}`;
+
+      if (!response.ok) {
+        throw new Error(`Proxy HTTP ${response.status}: ${rawText.slice(0, 120)}`);
+      }
+
+      try {
+        return JSON.parse(rawText);
+      } catch {
+        throw new Error(`Proxy returned non-JSON: ${rawText.slice(0, 120)}`);
+      }
+    }
+
+    // ── Direct mode: only works on localhost (CORS blocked elsewhere) ─────────
+    const isProduction = settings.envSelect === 'production';
+    const endpoint = isProduction
+      ? 'https://api.africastalking.com/version1/messaging'
+      : 'https://api.sandbox.africastalking.com/version1/messaging';
+
+    const body = new URLSearchParams({
+      username: settings.atUsername,
+      to: phone,
+      message: message,
+      ...(settings.senderId ? { from: settings.senderId } : {})
+    });
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'apiKey': settings.atApiKey
+      },
+      body: body.toString()
+    });
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  }
+
+  function onSendModeChange() {
+    const mode = document.getElementById('sendMode').value;
+    document.getElementById('proxyHelp').style.display = mode === 'proxy' ? 'block' : 'none';
+    document.getElementById('proxyUrlGroup').style.display = mode === 'proxy' ? 'block' : 'none';
+    document.getElementById('proxyCodeCard').style.display = mode === 'proxy' ? 'block' : 'none';
+  }
+
+  function resetSend() {
+    document.getElementById('progressCard').style.display = 'none';
+    document.getElementById('resultCard').style.display = 'none';
+  }
+
+  // ─── Settings ─────────────────────────────────────────────────────────────────
+  function saveSettings() {
+    settings = {
+      atUsername: document.getElementById('atUsername').value,
+      atApiKey: document.getElementById('atApiKey').value,
+      senderId: document.getElementById('senderId').value,
+      envSelect: document.getElementById('envSelect').value,
+      monthlyCharge: document.getElementById('monthlyCharge').value,
+      estateName: document.getElementById('estateName').value,
+      sendMode: document.getElementById('sendMode').value,
+      proxyUrl: document.getElementById('proxyUrl').value,
+    };
+    try { localStorage.setItem('estatems_settings', JSON.stringify(settings)); } catch(e) {}
+  }
+
+  function loadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem('estatems_settings') || '{}');
+      settings = s;
+      if (s.atUsername) document.getElementById('atUsername').value = s.atUsername;
+      if (s.atApiKey) document.getElementById('atApiKey').value = s.atApiKey;
+      if (s.senderId) document.getElementById('senderId').value = s.senderId;
+      if (s.envSelect) document.getElementById('envSelect').value = s.envSelect;
+      if (s.monthlyCharge) document.getElementById('monthlyCharge').value = s.monthlyCharge;
+      if (s.estateName) document.getElementById('estateName').value = s.estateName;
+      if (s.sendMode) document.getElementById('sendMode').value = s.sendMode;
+      if (s.proxyUrl) document.getElementById('proxyUrl').value = s.proxyUrl;
+      onSendModeChange();
+    } catch(e) {}
+  }
+
+  function clearAll() {
+    if (!confirm('Clear all data and settings?')) return;
+    try { localStorage.removeItem('estatems_settings'); } catch(e) {}
+    records = [];
+    settings = {};
+    document.getElementById('csvInput').value = '';
+    document.getElementById('uploadStatus').style.display = 'none';
+    document.getElementById('atUsername').value = '';
+    document.getElementById('atApiKey').value = '';
+    document.getElementById('senderId').value = '';
+    document.getElementById('monthlyCharge').value = '2000';
+    document.getElementById('estateName').value = '';
+    refreshUI();
+    showToast('All data cleared');
+  }
+
+  // ─── Toast ────────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (error ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.className = 'toast', 3000);
+  }
+</script>
+</body>
+</html>
