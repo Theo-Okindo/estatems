@@ -1194,8 +1194,8 @@ app.listen(3000);</div>
     }
   }
 
-  // ─── Timeout fetch helper (15s hard limit) ───────────────────────────────────
-  async function fetchWithTimeout(url, options, ms = 15000) {
+  // ─── Timeout fetch helper ─────────────────────────────────────────────────────
+  async function fetchWithTimeout(url, options, ms = 60000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), ms);
     try {
@@ -1204,17 +1204,24 @@ app.listen(3000);</div>
       return res;
     } catch (err) {
       clearTimeout(timer);
-      if (err.name === 'AbortError') throw new Error('Request timed out after 15s — proxy may still be waking up, try again');
+      if (err.name === 'AbortError') throw new Error(`Request timed out after ${Math.round(ms/1000)}s — check your proxy URL in Settings`);
       throw err;
     }
   }
 
-  // ─── Wake-up ping for Render free tier ───────────────────────────────────────
-  async function wakeUpProxy(proxyUrl) {
+  // ─── Wake-up ping with live countdown ────────────────────────────────────────
+  async function wakeUpProxy(proxyUrl, logItem) {
     const base = proxyUrl.replace(/\/send-sms\/?$/, '');
+    let secs = 0;
+    const ticker = setInterval(() => {
+      secs++;
+      if (logItem) logItem.querySelector('span').textContent =
+        `Waking up proxy server… ${secs}s (can take up to 90s on first use)`;
+    }, 1000);
     try {
-      await fetchWithTimeout(base, { method: 'GET' }, 60000); // 60s for cold start
+      await fetchWithTimeout(base, { method: 'GET' }, 90000);
     } catch (e) { /* ignore — just warming up */ }
+    clearInterval(ticker);
   }
 
   // ─── SMS Sending ──────────────────────────────────────────────────────────────
@@ -1259,7 +1266,7 @@ app.listen(3000);</div>
       wakeItem.className = 'log-item';
       wakeItem.innerHTML = `<div class="log-dot pending"></div><span>Connecting to proxy server… (may take up to 60s on first use)</span>`;
       logList.appendChild(wakeItem);
-      await wakeUpProxy(settings.proxyUrl);
+      await wakeUpProxy(settings.proxyUrl, wakeItem);
       wakeItem.innerHTML = `<div class="log-dot ok"></div><span>Proxy server is awake ✓</span>`;
     }
 
@@ -1360,7 +1367,7 @@ app.listen(3000);</div>
           senderId: settings.senderId || '',
           env: settings.envSelect || 'sandbox'
         })
-      }, 15000);
+      }, 60000);
 
       // Always read body — even error responses contain useful AT error text
       const rawText = await response.text();
